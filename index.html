@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular Ingeniería Aeroespacial</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+  }
+  .grid {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+  }
+  .nivel {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 200px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .nivel h2 {
+    text-align: center;
+    color: #34495e;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .materia {
+    background: #ecf0f1;
+    margin: 6px 0;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .materia.aprobada {
+    background: #2ecc71;
+    color: white;
+    text-decoration: line-through;
+  }
+  .materia.bloqueada {
+    background: #bdc3c7;
+    cursor: not-allowed;
+  }
+  .materia:hover:not(.bloqueada) {
+    background: #3498db;
+    color: white;
+  }
+  .materia[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-left: 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<h1>Malla Curricular Ingeniería Aeroespacial</h1>
+<div class="grid">
+  <!-- Nivel I -->
+  <div class="nivel" id="nivel1">
+    <h2>Nivel I</h2>
+    <div class="materia" data-id="calculo-diferencial">Cálculo Diferencial</div>
+    <div class="materia" data-id="geometria-vectorial">Geometría Vectorial y Analítica</div>
+    <div class="materia" data-id="descubriendo-fisica">Descubriendo la Física</div>
+    <div class="materia" data-id="vivamos-universidad">Vivamos la Universidad</div>
+    <div class="materia" data-id="espanol-academico">Español Académico</div>
+    <div class="materia" data-id="quimica-general">Química General</div>
+    <div class="materia" data-id="ingles1">Inglés I</div>
+  </div>
+
+  <!-- Nivel II -->
+  <div class="nivel" id="nivel2">
+    <h2>Nivel II</h2>
+    <div class="materia bloqueada" data-id="calculo-integral" data-prereq="calculo-diferencial">Cálculo Integral</div>
+    <div class="materia bloqueada" data-id="fisica-mecanica" data-prereq="descubriendo-fisica">Física Mecánica</div>
+    <div class="materia bloqueada" data-id="algebra-lineal" data-prereq="geometria-vectorial">Álgebra Lineal</div>
+    <div class="materia bloqueada" data-id="introduccion-aeroespacial" data-prereq="vivamos-universidad">Introducción a la Ingeniería Aeroespacial</div>
+    <div class="materia bloqueada" data-id="ingles2" data-prereq="ingles1">Inglés II</div>
+  </div>
+
+  <!-- Nivel III -->
+  <div class="nivel" id="nivel3">
+    <h2>Nivel III</h2>
+    <div class="materia bloqueada" data-id="calculo-vectorial" data-prereq="calculo-integral">Cálculo Vectorial</div>
+    <div class="materia bloqueada" data-id="fisica-campos" data-prereq="fisica-mecanica">Física de Campos</div>
+    <div class="materia bloqueada" data-id="estadistica" data-prereq="algebra-lineal">Estadística y Diseño de Experimentos</div>
+    <div class="materia bloqueada" data-id="ingles3" data-prereq="ingles2">Inglés III</div>
+  </div>
+</div>
+
+<script>
+  const materias = document.querySelectorAll('.materia');
+  const progreso = JSON.parse(localStorage.getItem('progresoAeroespacial')) || {};
+
+  function actualizarEstado() {
+    materias.forEach(m => {
+      const id = m.dataset.id;
+      if (progreso[id]) {
+        m.classList.add('aprobada');
+        m.classList.remove('bloqueada');
+        m.removeAttribute('data-tooltip');
+      } else {
+        const prereq = m.dataset.prereq;
+        if (prereq && !progreso[prereq]) {
+          m.classList.add('bloqueada');
+          m.dataset.tooltip = "Debes aprobar: " + document.querySelector(`[data-id="${prereq}"]`).textContent;
+        } else {
+          m.classList.remove('bloqueada');
+          m.removeAttribute('data-tooltip');
+        }
+      }
+    });
+  }
+
+  materias.forEach(m => {
+    m.addEventListener('click', () => {
+      if (m.classList.contains('bloqueada')) return;
+      const id = m.dataset.id;
+      progreso[id] = !progreso[id];
+      localStorage.setItem('progresoAeroespacial', JSON.stringify(progreso));
+      actualizarEstado();
+    });
+  });
+
+  actualizarEstado();
+</script>
+</body>
+</html>
